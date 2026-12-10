@@ -10,13 +10,9 @@
     <p class="muted" th:if="${clubs.empty}">Кружков пока нет.</p>
 
     <div class="filters" th:if="${!clubs.empty}">
-        <button class="filter-btn no-arrow active" data-filter="all">Все</button>
-        <button class="filter-btn" data-filter="sport">
-            Спорт <span class="arrow-circle">→</span>
-        </button>
-        <button class="filter-btn" data-filter="creativity">
-            Творчество <span class="arrow-circle">→</span>
-        </button>
+        <button class="filter-btn active" data-filter="all">Все</button>
+        <button class="filter-btn" data-filter="sport">Спорт</button>
+        <button class="filter-btn" data-filter="creativity">Творчество</button>
     </div>
 
     <div class="clubs-grid" id="clubs-container">
