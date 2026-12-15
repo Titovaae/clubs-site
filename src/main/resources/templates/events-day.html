@@ -6,7 +6,7 @@
 <div th:replace="~{fragments :: hero('Мероприятия', ${'Мероприятия: ' + #temporals.format(date, 'dd.MM.yyyy')})}"></div>
 
 <main class="wrap content">
-    <p><a class="btn secondary small" th:href="@{/(month=${month})}">← К календарю</a></p>
+    <p><a class="btn secondary small" th:href="@{/events(month=${month})}">← К календарю</a></p>
     <p class="muted" th:if="${events.empty}">В этот день мероприятий нет.</p>
     <th:block th:each="e : ${events}">
         <div th:replace="~{fragments :: eventItem(${e})}"></div>

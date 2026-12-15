@@ -7,7 +7,7 @@
     <div class="wrap">
         <div class="breadcrumbs">
             <a th:href="@{/}">Главная</a> &nbsp;&gt;&nbsp;
-            <a th:href="@{/(month=${#temporals.format(event.eventDate, 'yyyy-MM')})}">Мероприятия</a> &nbsp;&gt;&nbsp;
+            <a th:href="@{/events}">Мероприятия</a> &nbsp;&gt;&nbsp;
             <span th:text="${event.name}"></span>
         </div>
         <h1 th:text="${event.name}"></h1>

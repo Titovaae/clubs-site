@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.security.Principal;
 import java.time.LocalDateTime;
@@ -37,14 +38,16 @@ public class StudentController {
     }
 
     @PostMapping("/clubs/{id}/follow")
-    public String follow(@PathVariable Long id, Principal principal) {
+    public String follow(@PathVariable Long id, Principal principal, RedirectAttributes redirect) {
         followService.follow(id, users.current(principal));
+        redirect.addFlashAttribute("justFollowed", true);
         return "redirect:/clubs/" + id;
     }
 
     @PostMapping("/clubs/{id}/unfollow")
-    public String unfollow(@PathVariable Long id, Principal principal) {
+    public String unfollow(@PathVariable Long id, Principal principal, RedirectAttributes redirect) {
         followService.unfollow(id, users.current(principal));
+        redirect.addFlashAttribute("justUnfollowed", true);
         return "redirect:/clubs/" + id;
     }
 }

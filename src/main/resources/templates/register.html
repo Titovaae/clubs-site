@@ -7,7 +7,8 @@
 
 <div class="auth-wrapper">
     <form class="form-card" th:action="@{/register}" th:object="${userForm}" method="post">
-        <p class="muted" style="margin-top:0">Регистрация для студентов. Группа, курс и ФИО передаются организатору при записи на кружок. Аккаунты организаторов создаёт администратор.</p>
+        <input type="hidden" name="next" th:if="${next != null}" th:value="${next}">
+        <p class="muted" style="margin-top:0">Регистрация для студентов. Группа, курс и ФИО нужны организаторам кружков. Аккаунты организаторов создаёт администратор.</p>
 
         <label for="fullName">ФИО <span class="label-hint">(Иванов Иван Иванович)</span></label>
         <input type="text" id="fullName" th:field="*{fullName}" maxlength="150" placeholder="Введите ваше ФИО">
@@ -31,7 +32,8 @@
 
         <button type="submit" class="btn">Зарегистрироваться</button>
 
-        <p class="auth-link">Уже есть аккаунт? <a th:href="@{/login}">Войти</a></p>
+        <p class="auth-link">Уже есть аккаунт?
+            <a th:href="${next != null} ? @{/login(next=${next})} : @{/login}">Войти</a></p>
     </form>
 </div>
 

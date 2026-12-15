@@ -5,6 +5,7 @@
 <header th:replace="~{fragments :: header}"></header>
 <div th:replace="~{fragments :: hero('Кабинет организатора', 'Мои кружки и мероприятия')}"></div>
 <main class="wrap content">
+    <div class="error block" th:if="${param.photoTooLarge}">Фотография больше 5 МБ и не сохранена. Выберите файл поменьше и откройте кружок для изменения ещё раз.</div>
 
     <h2>Кружки</h2>
     <p><a class="btn" th:href="@{/organizer/clubs/new}">Добавить кружок</a></p>

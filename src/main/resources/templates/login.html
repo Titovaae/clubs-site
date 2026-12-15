@@ -10,6 +10,8 @@
         <div th:if="${param.error}" class="error block">Неверный логин или пароль.</div>
         <div th:if="${param.registered}" class="success">Регистрация прошла успешно. Войдите в свой аккаунт.</div>
 
+        <input type="hidden" name="next" th:if="${next != null}" th:value="${next}">
+
         <label for="username">Логин</label>
         <input type="text" id="username" name="username" placeholder="Введите ваш логин" required autofocus>
 
@@ -18,7 +20,8 @@
 
         <button type="submit" class="btn">Войти</button>
 
-        <p class="auth-link">Нет аккаунта? <a th:href="@{/register}">Зарегистрироваться</a></p>
+        <p class="auth-link">Нет аккаунта?
+            <a th:href="${next != null} ? @{/register(next=${next})} : @{/register}">Зарегистрироваться</a></p>
     </form>
 </div>
 

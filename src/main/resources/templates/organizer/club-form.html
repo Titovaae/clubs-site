@@ -6,7 +6,7 @@
 <div th:replace="~{fragments :: hero('Кабинет организатора', ${club.id == null ? 'Новый кружок' : 'Изменить кружок'})}"></div>
 <main class="wrap content">
     <p class="muted">Поля со звёздочкой (*) обязательны. Организатор и контакты в карточке кружка берутся из вашего профиля.</p>
-    <form class="form-card wide" th:action="@{/organizer/clubs}" th:object="${club}" method="post">
+    <form class="form-card wide" th:action="@{/organizer/clubs}" th:object="${club}" method="post" enctype="multipart/form-data">
         <input type="hidden" th:field="*{id}">
 
         <label for="name">Название *</label>
@@ -24,6 +24,17 @@
         <label for="place">Место</label>
         <input type="text" id="place" th:field="*{place}" maxlength="255">
         <div class="error" th:if="${#fields.hasErrors('place')}" th:errors="*{place}"></div>
+
+        <h2>Фотография</h2>
+        <p class="muted">JPG, PNG или GIF до 5 МБ. Фото показывается в списке кружков и на странице кружка. Лучше всего подходит горизонтальный снимок.</p>
+        <div class="photo-current" th:if="${club.photoVersion != null}">
+            <img class="photo-preview" alt="Текущая фотография кружка"
+                 th:src="@{/clubs/{id}/photo(id=${club.id},v=${club.photoVersion})}">
+            <label class="check"><input type="checkbox" name="removePhoto" value="true"> Удалить фотографию</label>
+        </div>
+        <label for="photo" th:text="${club.photoVersion != null} ? 'Заменить фотографию' : 'Выберите файл'">Выберите файл</label>
+        <input type="file" id="photo" name="photo" accept="image/jpeg,image/png,image/gif">
+        <div class="error" th:if="${photoError}" th:text="${photoError}"></div>
 
         <h2>Расписание тренировок</h2>
         <p class="muted">Укажите начало и окончание для дней с тренировками. В остальных днях оставьте поля пустыми.</p>

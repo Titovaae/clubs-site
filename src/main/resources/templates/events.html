@@ -9,9 +9,9 @@
     <!--/* ВРЕМЕННО ОТКЛЮЧЕНО: календарь мероприятий
     <div class="calendar">
         <div class="cal-head">
-            <a th:href="@{/(month=${prevMonth})}" title="Предыдущий месяц">‹</a>
+            <a th:href="@{/events(month=${prevMonth})}" title="Предыдущий месяц">‹</a>
             <b th:text="${monthTitle}"></b>
-            <a th:href="@{/(month=${nextMonth})}" title="Следующий месяц">›</a>
+            <a th:href="@{/events(month=${nextMonth})}" title="Следующий месяц">›</a>
         </div>
         <table>
             <tr><th>Пн</th><th>Вт</th><th>Ср</th><th>Чт</th><th>Пт</th><th>Сб</th><th>Вс</th></tr>
@@ -29,8 +29,30 @@
     </div>
     */-->
 
-    <h2>Все мероприятия</h2>
-    <p class="muted" th:if="${events.empty}">Мероприятий пока нет.</p>
+    <form class="filters" th:action="@{/events}" method="get">
+        <div class="filter-field grow">
+            <label for="q">Поиск</label>
+            <input type="search" id="q" name="q" th:value="${q}" placeholder="Название, место, кружок" maxlength="100">
+        </div>
+        <div class="filter-field">
+            <label for="club">Кружок</label>
+            <select id="club" name="club">
+                <option value="">Любой</option>
+                <option th:each="c : ${clubList}" th:value="${c.id}" th:text="${c.name}"
+                        th:selected="${clubId != null and clubId == c.id}"></option>
+            </select>
+        </div>
+        <div class="filter-field">
+            <label for="from">С даты</label>
+            <input type="date" id="from" name="from" th:value="${from}">
+        </div>
+        <button type="submit" class="btn">Найти</button>
+        <a class="btn secondary" th:if="${filtered}" th:href="@{/events}">Сбросить</a>
+    </form>
+
+    <h2 th:text="${filtered} ? 'Найденные мероприятия' : 'Все мероприятия'">Все мероприятия</h2>
+    <p class="muted" th:if="${events.empty and !filtered}">Мероприятий пока нет.</p>
+    <p class="muted" th:if="${events.empty and filtered}">По вашему запросу ничего не найдено. Попробуйте изменить слово или сбросить фильтры.</p>
     <th:block th:each="e : ${events}">
         <div th:replace="~{fragments :: eventItem(${e})}"></div>
     </th:block>

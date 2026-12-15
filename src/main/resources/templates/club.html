@@ -17,7 +17,10 @@
 <main class="wrap content">
     <div class="club-layout">
         <div class="club-main">
-            <div class="thumb thumb-large"></div>
+            <div class="thumb thumb-large">
+                <img th:if="${club.photoVersion != null}" th:alt="${club.name}"
+                     th:src="@{/clubs/{id}/photo(id=${club.id},v=${club.photoVersion})}">
+            </div>
             <p class="small" th:if="${club.updatedAt != null}">Обновлено: <span th:text="${#temporals.format(club.updatedAt, 'dd.MM.yyyy')}"></span></p>
             <p class="pre" th:text="${club.description}"></p>
             <p th:if="${club.requirements}"><b>Требования:</b> <span th:text="${club.requirements}"></span></p>
@@ -31,19 +34,45 @@
             <p th:if="${club.place}"><b>Место:</b> <span th:text="${club.place}"></span></p>
             <p th:if="${club.owner.contacts}"><b>Контакты:</b> <span th:text="${club.owner.contacts}"></span></p>
 
-            <div class="apply">
-                <p class="muted" sec:authorize="!isAuthenticated()">
-                    Чтобы получать уведомления о новых мероприятиях кружка, <a th:href="@{/login}">войдите</a> или
-                    <a th:href="@{/register}">зарегистрируйтесь</a> как студент.
-                </p>
+            <div class="club-events" th:if="${!clubEvents.empty}">
+                <h2>Ближайшие мероприятия кружка</h2>
+                <ul class="schedule">
+                    <li th:each="e : ${clubEvents}">
+                        <a th:href="@{/events/{id}(id=${e.id})}" th:text="${e.name}"></a>,
+                        <span th:text="${#temporals.format(e.eventDate, 'dd.MM.yyyy')}"></span>
+                        <span th:text="${#temporals.format(e.eventTime, 'HH:mm')}"></span>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="apply" id="notify">
+                <div class="success" th:if="${justFollowed}">
+                    Готово! Вы будете получать уведомления об этом кружке. Их можно посмотреть в разделе
+                    <a th:href="@{/student/notifications}">«Уведомления»</a>.
+                </div>
+                <div class="success" th:if="${justUnfollowed}">Вы отписались от уведомлений этого кружка.</div>
+
+                <!--/* Гость: кнопка видна сразу и ведёт на вход, после входа возвращаем на эту страницу */-->
+                <div sec:authorize="!isAuthenticated()">
+                    <a class="btn" th:href="@{/login(next=${'/clubs/' + club.id})}">Получать уведомления о мероприятиях</a>
+                    <p class="small">
+                        Вы не записываетесь в кружок: сайт пришлёт уведомление, когда организатор добавит, перенесёт
+                        или отменит мероприятие кружка. Для этого нужен вход.
+                        Нет аккаунта? <a th:href="@{/register(next=${'/clubs/' + club.id})}">Зарегистрируйтесь</a> как студент.
+                    </p>
+                </div>
+
                 <div sec:authorize="hasRole('STUDENT')">
                     <form th:unless="${following}" th:action="@{/student/clubs/{id}/follow(id=${club.id})}" method="post">
-                        <button type="submit" class="btn">Следить за кружком</button>
-                        <p class="small">Вы будете получать уведомления о новых мероприятиях этого кружка.</p>
+                        <button type="submit" class="btn">Получать уведомления о мероприятиях</button>
+                        <p class="small">
+                            Вы не записываетесь в кружок: сайт пришлёт уведомление, когда организатор добавит, перенесёт
+                            или отменит мероприятие кружка. Чтобы записаться на занятия, свяжитесь с организатором.
+                        </p>
                     </form>
                     <form th:if="${following}" th:action="@{/student/clubs/{id}/unfollow(id=${club.id})}" method="post">
-                        <p class="muted">Вы следите за этим кружком и получаете уведомления о его новых мероприятиях.</p>
-                        <button type="submit" class="btn secondary">Не следить</button>
+                        <p class="muted">Вы получаете уведомления о мероприятиях этого кружка.</p>
+                        <button type="submit" class="btn secondary">Отписаться от уведомлений</button>
                     </form>
                 </div>
             </div>
@@ -54,7 +83,10 @@
             <span class="arrow off" th:if="${prev == null}">▲</span>
 
             <a class="thumb thumb-small" th:each="c : ${panel}" th:href="@{/clubs/{id}(id=${c.id})}"
-               th:title="${c.name}" th:classappend="${c.id == club.id} ? 'current'"></a>
+               th:title="${c.name}" th:classappend="${c.id == club.id} ? 'current'">
+                <img th:if="${c.photoVersion != null}" alt=""
+                     th:src="@{/clubs/{id}/photo(id=${c.id},v=${c.photoVersion})}" loading="lazy">
+            </a>
 
             <a class="arrow" th:if="${next != null}" th:href="@{/clubs/{id}(id=${next.id})}" title="Следующий кружок">▼</a>
             <span class="arrow off" th:if="${next == null}">▼</span>

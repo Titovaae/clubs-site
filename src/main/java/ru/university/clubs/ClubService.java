@@ -15,9 +15,11 @@ public class ClubService {
     private final NotificationRepository notifications;
     private final ClubFollowRepository follows;
     private final EventRepository events;
+    private final ClubPhotoRepository photos;
 
     public ClubService(ClubRepository clubs, ClubRequestRepository requests, NotificationRepository notifications,
-                       ClubFollowRepository follows, EventRepository events) {
+                       ClubFollowRepository follows, EventRepository events, ClubPhotoRepository photos) {
+        this.photos = photos;
         this.clubs = clubs;
         this.requests = requests;
         this.notifications = notifications;
@@ -34,9 +36,13 @@ public class ClubService {
         return club;
     }
 
-    /** Сохраняет кружок вместе с расписанием и обновляет дату последнего изменения. */
+    /**
+     * Сохраняет кружок вместе с расписанием и обновляет дату последнего изменения.
+     * photoJpeg — новая фотография (уже обработанная PhotoProcessor) или null;
+     * removePhoto — удалить текущую фотографию, если новая не загружена.
+     */
     @Transactional
-    public void save(Club form, List<ClubSession> sessions, AppUser owner) {
+    public void save(Club form, List<ClubSession> sessions, AppUser owner, byte[] photoJpeg, boolean removePhoto) {
         Club target;
         if (form.getId() == null) {
             target = new Club();
@@ -54,6 +60,17 @@ public class ClubService {
         target.setUpdatedAt(LocalDateTime.now());
         replaceSessions(target, sessions);
         clubs.save(target);
+
+        if (photoJpeg != null) {
+            ClubPhoto photo = photos.findById(target.getId()).orElseGet(ClubPhoto::new);
+            photo.setClubId(target.getId());
+            photo.setData(photoJpeg);
+            photos.save(photo);
+            target.setPhotoVersion(System.currentTimeMillis());
+        } else if (removePhoto && target.getPhotoVersion() != null) {
+            photos.deleteById(target.getId());
+            target.setPhotoVersion(null);
+        }
     }
 
     @Transactional
@@ -66,6 +83,7 @@ public class ClubService {
             e.setClub(null);
             events.save(e);
         }
+        photos.deleteById(id);
         clubs.delete(club);
     }
 

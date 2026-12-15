@@ -36,6 +36,9 @@ public class Club {
     @JoinColumn(name = "owner_id")
     private AppUser owner;
 
+    /** Версия фотографии (время загрузки). Пусто — фотографии нет. Нужна, чтобы браузер обновлял картинку. */
+    private Long photoVersion;
+
     /** Дата и время последнего успешного редактирования. */
     private LocalDateTime updatedAt;
 
@@ -64,6 +67,8 @@ public class Club {
     public void setPlace(String place) { this.place = place; }
     public AppUser getOwner() { return owner; }
     public void setOwner(AppUser owner) { this.owner = owner; }
+    public Long getPhotoVersion() { return photoVersion; }
+    public void setPhotoVersion(Long photoVersion) { this.photoVersion = photoVersion; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }
     public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
     public String getAutoReply() { return autoReply; }

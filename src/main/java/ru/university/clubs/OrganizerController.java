@@ -6,7 +6,10 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
+
+import java.io.IOException;
 
 import java.security.Principal;
 import java.time.DayOfWeek;
@@ -64,6 +67,8 @@ public class OrganizerController {
     public String saveClub(@Valid @ModelAttribute("club") Club club, BindingResult result, Principal principal,
                            @RequestParam(name = "start", required = false) List<String> start,
                            @RequestParam(name = "end", required = false) List<String> end,
+                           @RequestParam(name = "photo", required = false) MultipartFile photo,
+                           @RequestParam(name = "removePhoto", defaultValue = "false") boolean removePhoto,
                            Model model) {
         // ВРЕМЕННО ОТКЛЮЧЕНО: автоответ
         /*
@@ -74,7 +79,26 @@ public class OrganizerController {
         List<ScheduleRow> rows = new ArrayList<>();
         List<ClubSession> sessions = new ArrayList<>();
         boolean scheduleOk = readSchedule(start, end, rows, sessions);
-        if (result.hasErrors() || !scheduleOk) {
+
+        // фотография: проверяем и приводим к JPEG
+        byte[] photoJpeg = null;
+        String photoError = null;
+        if (photo != null && !photo.isEmpty()) {
+            try {
+                photoJpeg = PhotoProcessor.process(photo.getBytes());
+            } catch (IllegalArgumentException e) {
+                photoError = e.getMessage();
+            } catch (IOException e) {
+                photoError = "Не удалось загрузить файл. Попробуйте ещё раз.";
+            }
+        }
+
+        if (result.hasErrors() || !scheduleOk || photoError != null) {
+            // форма показывает текущую фотографию кружка
+            if (club.getId() != null) {
+                clubs.findById(club.getId()).ifPresent(c -> club.setPhotoVersion(c.getPhotoVersion()));
+            }
+            model.addAttribute("photoError", photoError);
             model.addAttribute("rows", rows);
             if (!scheduleOk) {
                 model.addAttribute("scheduleError",
@@ -82,7 +106,7 @@ public class OrganizerController {
             }
             return "organizer/club-form";
         }
-        clubService.save(club, sessions, users.current(principal));
+        clubService.save(club, sessions, users.current(principal), photoJpeg, removePhoto);
         return "redirect:/organizer";
     }
 

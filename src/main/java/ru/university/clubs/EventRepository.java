@@ -15,4 +15,6 @@ public interface EventRepository extends JpaRepository<Event, Long> {
     List<Event> findByOwnerIdOrderByEventDateDesc(Long ownerId);
 
     List<Event> findByClubId(Long clubId);
+
+    List<Event> findByClubIdOrderByEventDateAscEventTimeAsc(Long clubId);
 }

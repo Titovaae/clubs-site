@@ -5,23 +5,60 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="${title} + ' — Спорт ЧелГУ'">Спорт ЧелГУ</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <!--/* Яндекс Метрика: включается, если в application.properties задан app.metrika.id */-->
+    <th:block th:if="${@environment.getProperty('app.metrika.id') != null and !#strings.isEmpty(@environment.getProperty('app.metrika.id'))}"
+                  th:with="mid=${@environment.getProperty('app.metrika.id')}">
+        <script th:inline="javascript">
+            (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+            m[i].l=1*new Date();
+            for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+            k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
+            (window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
+            ym(/*[[${mid}]]*/ 0, "init", {
+                clickmap: true,
+                trackLinks: true,
+                accurateTrackBounce: true,
+                webvisor: /*[[${@environment.getProperty('app.metrika.webvisor', 'false') == 'true'}]]*/ false
+            });
+        </script>
+    </th:block>
 </head>
 <body>
 <header th:fragment="header">
+    <noscript th:if="${@environment.getProperty('app.metrika.id') != null and !#strings.isEmpty(@environment.getProperty('app.metrika.id'))}">
+        <div><img th:src="'https://mc.yandex.ru/watch/' + ${@environment.getProperty('app.metrika.id')}" style="position:absolute; left:-9999px;" alt=""></div>
+    </noscript>
     <div class="wrap header-top">
-        <a class="title" th:href="@{/}">ЧелГУ: Спорт и Кружки</a>
+        <a class="title" th:href="@{/}">
+            <img th:src="@{/images/челгу.png}" alt="Логотип ЧелГУ" class="header-logo">
+            <span>ЧелГУ: Спорт и Кружки</span>
+        </a>
         <nav>
-            <a th:href="@{/}" class="nav-btn btn-main">Мероприятия</a>
-            <a th:href="@{/clubs}" class="nav-btn btn-main">Кружки</a>
-            <a sec:authorize="hasRole('STUDENT')" th:href="@{/student/notifications}" class="nav-btn btn-main">Уведомления</a>
-            <a sec:authorize="hasRole('ORGANIZER')" th:href="@{/organizer}" class="nav-btn btn-main">Мои кружки</a>
+            <!--/* Активный пункт меню подсвечивается по адресу страницы (path добавляет NavAdvice) */-->
+            <a th:href="@{/}" class="nav-btn btn-main"
+               th:classappend="${path != null and (path == '/' or path.startsWith('/clubs'))} ? 'active'"
+               th:attr="aria-current=${path != null and (path == '/' or path.startsWith('/clubs'))} ? 'page'">Кружки</a>
+            <a th:href="@{/events}" class="nav-btn btn-main"
+               th:classappend="${path != null and path.startsWith('/events')} ? 'active'"
+               th:attr="aria-current=${path != null and path.startsWith('/events')} ? 'page'">Мероприятия</a>
+            <a sec:authorize="hasRole('STUDENT')" th:href="@{/student/notifications}" class="nav-btn btn-main"
+               th:classappend="${path != null and path.startsWith('/student')} ? 'active'"
+               th:attr="aria-current=${path != null and path.startsWith('/student')} ? 'page'">Уведомления</a>
+            <a sec:authorize="hasRole('ORGANIZER')" th:href="@{/organizer}" class="nav-btn btn-main"
+               th:classappend="${path != null and path.startsWith('/organizer')} ? 'active'"
+               th:attr="aria-current=${path != null and path.startsWith('/organizer')} ? 'page'">Мои кружки</a>
             <!--/* ВРЕМЕННО ОТКЛЮЧЕНО: заявки (запись на кружок заменена подпиской)
             <a sec:authorize="hasRole('ORGANIZER')" th:href="@{/organizer/requests}" class="nav-btn btn-main">Заявки</a>
             */-->
-            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/users}" class="nav-btn btn-main">Пользователи</a>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/users}" class="nav-btn btn-main"
+               th:classappend="${path != null and path.startsWith('/admin')} ? 'active'"
+               th:attr="aria-current=${path != null and path.startsWith('/admin')} ? 'page'">Пользователи</a>
 
-            <a sec:authorize="!isAuthenticated()" th:href="@{/login}" class="nav-btn btn-outline">Войти</a>
-            <a sec:authorize="!isAuthenticated()" th:href="@{/register}" class="nav-btn btn-primary">Регистрация</a>
+            <!--/* После входа и регистрации возвращаем пользователя на страницу, с которой он пришёл */-->
+            <a sec:authorize="!isAuthenticated()" class="nav-btn btn-outline"
+               th:href="${loginNext != null} ? @{/login(next=${loginNext})} : @{/login}">Войти</a>
+            <a sec:authorize="!isAuthenticated()" class="nav-btn btn-primary"
+               th:href="${loginNext != null} ? @{/register(next=${loginNext})} : @{/register}">Регистрация</a>
 
             <span sec:authorize="isAuthenticated()" class="nav-user">
                 <span class="nav-name" sec:authentication="name"></span>
