@@ -10,5 +10,9 @@ public interface AppUserRepository extends JpaRepository<AppUser, Long> {
 
     boolean existsByUsername(String username);
 
+    Optional<AppUser> findByTelegramChatId(Long chatId);
+
+    Optional<AppUser> findByTelegramLinkCode(String code);
+
     List<AppUser> findAllByOrderByFullNameAsc();
 }

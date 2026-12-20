@@ -22,9 +22,12 @@ public class EventService {
     private final ClubRepository clubs;
     private final ClubFollowRepository follows;
     private final NotificationRepository notifications;
+    private final TelegramService telegram;
 
     public EventService(EventRepository events, ClubRepository clubs,
-                        ClubFollowRepository follows, NotificationRepository notifications) {
+                        ClubFollowRepository follows, NotificationRepository notifications,
+                        TelegramService telegram) {
+        this.telegram = telegram;
         this.events = events;
         this.clubs = clubs;
         this.follows = follows;
@@ -150,6 +153,8 @@ public class EventService {
             n.setText(text);
             n.setCreatedAt(LocalDateTime.now());
             notifications.save(n);
+            // то же уведомление в Telegram, если студент его подключил
+            telegram.pushNotification(f.getStudent(), text, event);
         }
     }
 

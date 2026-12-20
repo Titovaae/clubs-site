@@ -17,6 +17,53 @@
         </span>
     </p>
 
+    <section class="tg-card" id="telegram">
+        <h2>Уведомления в Telegram</h2>
+        <p class="muted" th:unless="${telegramEnabled}">Отправка в Telegram пока не включена на этом сайте.</p>
+
+        <th:block th:if="${telegramEnabled}">
+            <div class="success" th:if="${telegramSaved}">Настройки сохранены.</div>
+
+            <!--/* Telegram не подключён */-->
+            <th:block th:unless="${student.telegramLinked}">
+                <p>Подключите Telegram, чтобы получать сообщения о мероприятиях ваших кружков
+                    и напоминания за 1 час, 3 часа или за сутки до начала. Заходить на сайт для этого не нужно.</p>
+                <form th:unless="${telegramLink}" th:action="@{/student/telegram/connect}" method="post">
+                    <button type="submit" class="btn">Подключить Telegram</button>
+                </form>
+                <div th:if="${telegramLink}">
+                    <p><b>1.</b> Нажмите кнопку и в Telegram нажмите «Запустить» (Start).<br>
+                       <b>2.</b> Вернитесь сюда и обновите страницу.</p>
+                    <a class="btn" th:href="${telegramLink}" target="_blank" rel="noopener">Открыть бота в Telegram</a>
+                    <p class="small">Ссылка действует 15 минут. Если Telegram не открылся, найдите бота
+                        <b th:text="'@' + ${telegramBot}"></b> и отправьте ему сообщение
+                        <code th:text="'/start ' + ${telegramCode}"></code>.</p>
+                </div>
+            </th:block>
+
+            <!--/* Telegram подключён: настройки */-->
+            <th:block th:if="${student.telegramLinked}">
+                <p class="muted">Telegram подключён.</p>
+                <form th:action="@{/student/telegram/settings}" method="post">
+                    <label class="check">
+                        <input type="checkbox" name="instant" value="true" th:checked="${student.telegramInstantOn}">
+                        Сообщать о новых, перенесённых и отменённых мероприятиях
+                    </label>
+                    <p><b>Напоминать о мероприятии кружков, на которые вы подписаны:</b></p>
+                    <label class="check" th:each="h : ${reminderOptions}">
+                        <input type="checkbox" name="hours" th:value="${h.key}"
+                               th:checked="${student.reminderSet.contains(h.key)}">
+                        <span th:text="${h.value}"></span>
+                    </label>
+                    <button type="submit" class="btn">Сохранить</button>
+                </form>
+                <form th:action="@{/student/telegram/disconnect}" method="post" class="tg-disconnect">
+                    <button type="submit" class="btn secondary">Отключить Telegram</button>
+                </form>
+            </th:block>
+        </th:block>
+    </section>
+
     <h2>Уведомления</h2>
     <p class="muted" th:if="${notifications.empty}">Уведомлений пока нет.</p>
 
