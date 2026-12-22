@@ -33,7 +33,7 @@
                 </form>
                 <div th:if="${telegramLink}">
                     <p><b>1.</b> Нажмите кнопку и в Telegram нажмите «Запустить» (Start).<br>
-                       <b>2.</b> Вернитесь сюда и обновите страницу.</p>
+                        <b>2.</b> Вернитесь сюда и обновите страницу.</p>
                     <a class="btn" th:href="${telegramLink}" target="_blank" rel="noopener">Открыть бота в Telegram</a>
                     <p class="small">Ссылка действует 15 минут. Если Telegram не открылся, найдите бота
                         <b th:text="'@' + ${telegramBot}"></b> и отправьте ему сообщение
