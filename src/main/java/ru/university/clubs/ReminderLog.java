@@ -24,14 +24,11 @@ public class ReminderLog {
     @Column(nullable = false)
     private int hours;
 
-    /**
-     * Время начала на момент отправки: после переноса мероприятия напоминание придёт заново.
-     */
+    /** Время начала на момент отправки: после переноса мероприятия напоминание придёт заново. */
     @Column(name = "event_start", nullable = false)
     private LocalDateTime eventStart;
 
-    protected ReminderLog() {
-    }
+    protected ReminderLog() {}
 
     public ReminderLog(Long userId, Long eventId, int hours, LocalDateTime eventStart) {
         this.userId = userId;

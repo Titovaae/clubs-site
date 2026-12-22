@@ -16,11 +16,8 @@ import java.util.TreeSet;
  */
 @Service
 public class TelegramAccountService {
-    /**
-     * За сколько часов до начала можно получить напоминание.
-     */
+    /** За сколько часов до начала можно получить напоминание. */
     public static final Map<Integer, String> REMINDER_OPTIONS = new LinkedHashMap<>();
-
     static {
         REMINDER_OPTIONS.put(1, "За 1 час");
         REMINDER_OPTIONS.put(3, "За 3 часа");
@@ -38,9 +35,7 @@ public class TelegramAccountService {
         this.users = users;
     }
 
-    /**
-     * Создаёт одноразовый код привязки (действует 15 минут).
-     */
+    /** Создаёт одноразовый код привязки (действует 15 минут). */
     @Transactional
     public String createLinkCode(Long userId) {
         AppUser user = users.findById(userId).orElseThrow();
@@ -56,9 +51,7 @@ public class TelegramAccountService {
         return code;
     }
 
-    /**
-     * Привязывает чат Telegram к студенту по коду из команды /start.
-     */
+    /** Привязывает чат Telegram к студенту по коду из команды /start. */
     @Transactional
     public Optional<AppUser> linkByCode(String rawCode, long chatId) {
         String code = rawCode == null ? "" : rawCode.trim().toUpperCase();
@@ -91,9 +84,7 @@ public class TelegramAccountService {
         users.save(user);
     }
 
-    /**
-     * Отключает чат по команде /stop. Возвращает true, если чат был привязан.
-     */
+    /** Отключает чат по команде /stop. Возвращает true, если чат был привязан. */
     @Transactional
     public boolean unlinkChat(long chatId) {
         Optional<AppUser> user = users.findByTelegramChatId(chatId);

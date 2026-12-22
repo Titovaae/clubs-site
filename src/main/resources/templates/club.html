@@ -39,8 +39,10 @@
 
             <!-- А вот организатора оформляем красивой карточкой -->
             <div class="organizer-card">
-                <!-- Круглая аватарка (заглушка с первой буквой ФИО) -->
-                <div class="organizer-avatar" th:text="${#strings.substring(club.owner.fullName, 0, 1)}"></div>
+                <!-- Круглая аватарка организатора -->
+                <div class="organizer-avatar">
+                    <img th:src="@{/images/organizer.jpg}" th:alt="${club.owner.fullName}">
+                </div>
 
                 <!-- Информация об организаторе -->
                 <div class="organizer-info">

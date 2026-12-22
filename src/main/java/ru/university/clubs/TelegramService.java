@@ -61,23 +61,17 @@ public class TelegramService {
         return botUsername;
     }
 
-    /**
-     * Ссылка, по которой студент открывает бота и подтверждает привязку.
-     */
+    /** Ссылка, по которой студент открывает бота и подтверждает привязку. */
     public String linkUrl(String code) {
         return "https://t.me/" + botUsername + "?start=" + code;
     }
 
-    /**
-     * Адрес страницы мероприятия на сайте (пусто, если адрес сайта не настроен).
-     */
+    /** Адрес страницы мероприятия на сайте (пусто, если адрес сайта не настроен). */
     public String eventUrl(Event event) {
         return (event == null || publicUrl.isEmpty()) ? "" : publicUrl + "/events/" + event.getId();
     }
 
-    /**
-     * Отправляет сообщение в фоне. Ошибки только пишутся в журнал.
-     */
+    /** Отправляет сообщение в фоне. Ошибки только пишутся в журнал. */
     public void send(long chatId, String text) {
         if (!isEnabled()) return;
         sender.submit(() -> {
@@ -114,9 +108,7 @@ public class TelegramService {
         }
     }
 
-    /**
-     * Новые сообщения, которые пользователи отправили боту.
-     */
+    /** Новые сообщения, которые пользователи отправили боту. */
     JsonNode fetchUpdates(long offset) throws Exception {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("offset", offset);

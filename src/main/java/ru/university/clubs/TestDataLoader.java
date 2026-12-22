@@ -5,6 +5,12 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.core.io.ClassPathResource;
+
+import java.io.IOException;
+import java.io.InputStream;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -23,6 +29,7 @@ import java.util.Map;
  */
 @Component
 public class TestDataLoader implements CommandLineRunner {
+    private static final Logger log = LoggerFactory.getLogger(TestDataLoader.class);
     private static final String CONTACTS = "+7 (351) 799-70-51, marinasport2015@yandex.ru";
     private static final String BASE = "Занятия проходят в форме секционных занятий Спортивного клуба ЧелГУ. "
         + "Студентам, проявившим способности в спорте, предоставляется возможность стать членами сборной команды "
@@ -31,6 +38,9 @@ public class TestDataLoader implements CommandLineRunner {
     private static final String PLACE_1 = "1 учебный корпус, ул. Братьев Кашириных, 129";
     private static final String PLACE_2 = "Универсальный спортзал, 2 учебный корпус, ул. Молодогвардейцев, 70-б";
     private static final String PLACE_3 = "Спортзал, 3 учебный корпус, пр. Победы, 162-в";
+    private static final String PROCESS_CLUB = "ПРОЦЕСС";
+    private static final String PROCESS_EVENT = "Русские Сказы: красота и доблесть";
+
     private static final String PLACE_4 = "4 учебный корпус, ул. Молодогвардейцев, 57а";
 
     private static final String[] DAYS = {"Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"};
@@ -38,7 +48,6 @@ public class TestDataLoader implements CommandLineRunner {
     /** ФИО тренера -> логин организатора. */
     private static final Map<String, String> TRAINERS = new LinkedHashMap<>();
     static {
-        TRAINERS.put("Потехин Игорь Алексеевич", "potehin");
         TRAINERS.put("Матина Залия Имамдиновна", "matina");
         TRAINERS.put("Полосин Дмитрий Евгеньевич", "polosin");
         TRAINERS.put("Бардина Марина Юрьевна", "bardina");
@@ -51,8 +60,42 @@ public class TestDataLoader implements CommandLineRunner {
         TRAINERS.put("Курдаков Сергей Алексеевич", "kurdakov");
         TRAINERS.put("Кооль Мария Викторовна", "kool");
         TRAINERS.put("Байрамов Азат Тагирович", "bayramov");
-        TRAINERS.put("Яремин Дмитрий", "yaremin");
         TRAINERS.put("Панькин Иван Валерьевич", "pankin_i");
+    }
+
+    /**
+     * Название кружка -> файл фотографии в resources/seed/club-photos. У двух команд мини-футбола одна картинка.
+     */
+    private static final Map<String, String> PHOTOS = new LinkedHashMap<>();
+
+    static {
+        PHOTOS.put("Армспорт", "armsport.jpg");
+        PHOTOS.put("Атлетическая гимнастика", "athletic-gymnastics.jpg");
+        PHOTOS.put("Бадминтон", "badminton.jpg");
+        PHOTOS.put("Баскетбол", "basketball.jpg");
+        PHOTOS.put("Волейбол (женская команда)", "volleyball-women.jpg");
+        PHOTOS.put("Волейбол (мужская команда)", "volleyball-men.jpg");
+        PHOTOS.put("Дартс", "darts.jpg");
+        PHOTOS.put("Лыжные гонки", "cross-country-skiing.jpg");
+        PHOTOS.put("Лёгкая атлетика", "athletics.jpg");
+        PHOTOS.put("Мини-футбол (мужская команда)", "mini-football.jpg");
+        PHOTOS.put("Мини-футбол (женская команда)", "mini-football.jpg");
+        PHOTOS.put("Многоборье ГТО", "gto.jpg");
+        PHOTOS.put("Настольный теннис", "table-tennis.jpg");
+        PHOTOS.put("Плавание", "swimming.jpg");
+        PHOTOS.put("Шахматы и шашки", "chess.jpg");
+        PHOTOS.put("ПРОЦЕСС", "process.jpg");
+    }
+
+    /**
+     * Тестовые кружки, которые убраны из набора: название -> логин тренера, создавшего кружок.
+     */
+    private static final Map<String, String> REMOVED_CLUBS = new LinkedHashMap<>();
+
+    static {
+        REMOVED_CLUBS.put("Прикладная самооборона", "potehin");
+        REMOVED_CLUBS.put("Рукопашный бой", "yaremin");
+        REMOVED_CLUBS.put("Пауэрлифтинг", "makarev");
     }
 
     /** Тестовое расписание: дни и время «начало-конец». */
@@ -70,12 +113,10 @@ public class TestDataLoader implements CommandLineRunner {
         SCHEDULE.put("Плавание", "Сб 10:00-11:30");
         SCHEDULE.put("Лыжные гонки", "Вт Чт 17:00-18:30");
         SCHEDULE.put("Армспорт", "Пн Ср 18:00-19:30");
-        SCHEDULE.put("Прикладная самооборона", "Вт Чт 18:00-19:30");
-        SCHEDULE.put("Рукопашный бой", "Пн Ср 18:00-19:30");
         SCHEDULE.put("Бадминтон", "Пт 16:00-18:00");
         SCHEDULE.put("Дартс", "Пн Ср 15:30-17:00");
-        SCHEDULE.put("Пауэрлифтинг", "Пн Ср 16:00-17:30");
         SCHEDULE.put("Многоборье ГТО", "Сб 11:00-13:00");
+        SCHEDULE.put("ПРОЦЕСС", "Вт Чт 19:00-21:00");
     }
 
     private final ClubRepository clubs;
@@ -84,13 +125,15 @@ public class TestDataLoader implements CommandLineRunner {
     private final ClubService clubService;
     private final EventService eventService;
     private final ClubFollowRepository follows;
+    private final ClubPhotoRepository photos;
     private final PasswordEncoder encoder;
     private final boolean enabled;
 
     public TestDataLoader(ClubRepository clubs, EventRepository events, AppUserRepository users,
                           ClubService clubService, EventService eventService, ClubFollowRepository follows,
-                          PasswordEncoder encoder,
+                          ClubPhotoRepository photos, PasswordEncoder encoder,
                           @Value("${app.seed-test-data:true}") boolean enabled) {
+        this.photos = photos;
         this.eventService = eventService;
         this.follows = follows;
         this.clubs = clubs;
@@ -105,9 +148,11 @@ public class TestDataLoader implements CommandLineRunner {
     public void run(String... args) {
         if (!enabled) return;
         createTestStudent();
+        removeObsoleteTestClubs();
         if (clubs.count() == 0) {
             seedClubs();
         }
+        ensureProcessClub();   // коллектив современного танца добавляется и в уже созданную базу
         // Расписание добавляется кружкам с тестовыми названиями, у которых его ещё нет
         for (Club c : clubs.findAll()) {
             String spec = SCHEDULE.get(c.getName());
@@ -115,10 +160,15 @@ public class TestDataLoader implements CommandLineRunner {
                 clubService.setSchedule(c.getId(), parseSchedule(spec));
             }
         }
+        // Фотографии получают тестовые кружки, у которых их ещё нет (в том числе в уже заполненной базе)
+        for (Club c : clubs.findAll()) {
+            attachPhoto(c);
+        }
         if (events.count() == 0) {
             followTestClubs();
             seedEvents();
         }
+        ensureProcessEvent();
     }
 
     private void createTestStudent() {
@@ -147,8 +197,6 @@ public class TestDataLoader implements CommandLineRunner {
     }
 
     private void seedClubs() {
-        club("Прикладная самооборона", "Потехин Игорь Алексеевич",
-            "Курс прикладной самообороны: базовые приёмы защиты, безопасное поведение и физическая подготовка.", PLACE_2);
         club("Настольный теннис", "Матина Залия Имамдиновна",
             "Секция настольного тенниса для студентов любого уровня подготовки: от первых ударов до участия в турнирах.", PLACE_4);
         club("Шахматы и шашки", "Полосин Дмитрий Евгеньевич",
@@ -175,10 +223,6 @@ public class TestDataLoader implements CommandLineRunner {
             "Секция бадминтона для начинающих и опытных игроков.", PLACE_2);
         club("Мини-футбол (женская команда)", "Байрамов Азат Тагирович",
             "Тренировки женской сборной команды университета по мини-футболу.", PLACE_3);
-        club("Рукопашный бой", "Яремин Дмитрий",
-            "Секция рукопашного боя: техника ударов и захватов, физическая подготовка.", PLACE_2);
-        club("Пауэрлифтинг", "Макарьев Иван Валерьевич",
-            "Силовое троеборье: приседания, жим лёжа и становая тяга под руководством тренера.", "Тяжелоатлетический зал, " + PLACE_4);
         club("Многоборье ГТО", "Панькин Иван Валерьевич",
             "Подготовка к выполнению нормативов комплекса ГТО.", null);
         club("Дартс", "Матина Залия Имамдиновна",
@@ -198,6 +242,75 @@ public class TestDataLoader implements CommandLineRunner {
         // c.setAutoReplySend(name.equals("Лёгкая атлетика"));
         c.setIsRecruiting(true);
         clubs.save(c);
+    }
+
+    /**
+     * Удаляет из уже созданной базы тестовые кружки, которых больше нет в наборе.
+     * Удаляются только кружки с этим названием и тестовым тренером-владельцем, чужие кружки не затрагиваются.
+     */
+    private void removeObsoleteTestClubs() {
+        for (Club c : clubs.findAll()) {
+            String trainerLogin = REMOVED_CLUBS.get(c.getName());
+            if (trainerLogin != null && c.getOwner() != null && trainerLogin.equals(c.getOwner().getUsername())) {
+                clubService.delete(c.getId(), c.getOwner());
+                log.info("Удалён тестовый кружок «{}»", c.getName());
+            }
+        }
+    }
+
+    /**
+     * Коллектив современного танца «ПРОЦЕСС» (организатор Бардина). Создаётся, если его ещё нет.
+     */
+    private void ensureProcessClub() {
+        if (findClub(PROCESS_CLUB) != null) return;
+        Club c = new Club();
+        c.setName(PROCESS_CLUB);
+        c.setOwner(organizer("Бардина Марина Юрьевна"));
+        c.setDescription("Коллектив современного танца «ПРОЦЕСС» образован в 2008 г. в Челябинском государственном университете. "
+                + "Лауреаты областных, всероссийских и международных фестивалей. Сплочённый и дружный коллектив. "
+                + "Добавим в вашу студенческую жизнь ярких красок.");
+        c.setPlace("Театральный корпус ЧелГУ");
+        c.setUpdatedAt(LocalDateTime.now());
+        c.setIsRecruiting(true);
+        clubs.save(c);
+        clubService.setSchedule(c.getId(), parseSchedule(SCHEDULE.get(PROCESS_CLUB)));
+    }
+
+    /**
+     * Финал танцевального конкурса кружка «ПРОЦЕСС». Ближайшее 25 ноября, если оно уже прошло — следующего года.
+     */
+    private void ensureProcessEvent() {
+        Club club = findClub(PROCESS_CLUB);
+        if (club == null) return;
+        for (Event e : events.findByClubId(club.getId())) {
+            if (PROCESS_EVENT.equals(e.getName())) return;
+        }
+        LocalDate today = LocalDate.now();
+        LocalDate date = LocalDate.of(today.getYear(), 11, 25);
+        if (date.isBefore(today)) date = date.plusYears(1);
+        event(PROCESS_CLUB, PROCESS_EVENT,
+                "Финал танцевального конкурса «Русские Сказы: красота и доблесть». "
+                        + "Мероприятие проходит с 15:00 до 17:00 в Актовом зале Театрального корпуса.",
+                date, LocalTime.of(15, 0), "Актовый зал Театрального корпуса",
+                "Начало в 15:00, окончание в 17:00.");
+    }
+
+    /**
+     * Загружает фотографию кружка из resources/seed/club-photos, если у кружка её нет.
+     */
+    private void attachPhoto(Club c) {
+        String file = PHOTOS.get(c.getName());
+        if (file == null || c.getPhotoVersion() != null) return;
+        try (InputStream in = new ClassPathResource("seed/club-photos/" + file).getInputStream()) {
+            ClubPhoto photo = photos.findById(c.getId()).orElseGet(ClubPhoto::new);
+            photo.setClubId(c.getId());
+            photo.setData(PhotoProcessor.process(in.readAllBytes()));
+            photos.save(photo);
+            c.setPhotoVersion(System.currentTimeMillis());
+            clubs.save(c);
+        } catch (IOException | IllegalArgumentException e) {
+            log.warn("Не удалось загрузить фото для кружка «{}»: {}", c.getName(), e.getMessage());
+        }
     }
 
     /** Тестовый студент следит за двумя кружками, чтобы сразу увидеть уведомления. */
@@ -240,6 +353,11 @@ public class TestDataLoader implements CommandLineRunner {
     }
 
     private void event(String clubName, String name, String about, LocalDate date, LocalTime time, String place) {
+        event(clubName, name, about, date, time, place, "Спортивная форма и сменная обувь.");
+    }
+
+    private void event(String clubName, String name, String about, LocalDate date, LocalTime time, String place,
+                       String requirements) {
         Club club = findClub(clubName);
         Event e = new Event();
         e.setClub(club);
@@ -248,7 +366,7 @@ public class TestDataLoader implements CommandLineRunner {
         e.setDescription(about);
         e.setEventDate(date);
         e.setEventTime(time);
-        e.setRequirements("Спортивная форма и сменная обувь.");
+        e.setRequirements(requirements);
         e.setPlace(place);
         e.setContacts(CONTACTS);
         events.save(e);

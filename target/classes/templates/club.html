@@ -22,7 +22,8 @@
                      th:src="@{/clubs/{id}/photo(id=${club.id},v=${club.photoVersion})}">
             </div>
             <p class="small" th:if="${club.updatedAt != null}">Обновлено: <span th:text="${#temporals.format(club.updatedAt, 'dd.MM.yyyy')}"></span></p>
-            <div class="status-badge" th:classappend="${club.isRecruiting != null && club.isRecruiting ? 'status-open' : 'status-closed'}">
+            <div class="status-badge"
+                 th:classappend="${club.isRecruiting != null && club.isRecruiting ? 'status-open' : 'status-closed'}">
                 <span th:text="${club.isRecruiting != null && club.isRecruiting ? 'Идет набор' : 'Набор закрыт'}"></span>
             </div>
             <p class="pre" th:text="${club.description}"></p>
@@ -38,14 +39,17 @@
 
             <!-- А вот организатора оформляем красивой карточкой -->
             <div class="organizer-card">
-                <!-- Круглая аватарка (заглушка с первой буквой ФИО) -->
-                <div class="organizer-avatar" th:text="${#strings.substring(club.owner.fullName, 0, 1)}"></div>
+                <!-- Круглая аватарка организатора -->
+                <div class="organizer-avatar">
+                    <img th:src="@{/images/organizer.jpg}" th:alt="${club.owner.fullName}">
+                </div>
 
                 <!-- Информация об организаторе -->
                 <div class="organizer-info">
                     <span class="organizer-label">Ответственный</span>
                     <span class="organizer-name" th:text="${club.owner.fullName}"></span>
-                    <span class="organizer-contacts" th:if="${club.owner.contacts}" th:text="${club.owner.contacts}"></span>
+                    <span class="organizer-contacts" th:if="${club.owner.contacts}"
+                          th:text="${club.owner.contacts}"></span>
                 </div>
             </div>
 
@@ -79,7 +83,8 @@
 
                 <div sec:authorize="hasRole('STUDENT')">
                     <!-- Набор закрыт: подписка на уведомления остаётся доступной -->
-                    <p th:if="${club.isRecruiting != null && !club.isRecruiting && !following}" class="muted" style="font-weight: 600; color: var(--primary-red);">
+                    <p th:if="${club.isRecruiting != null && !club.isRecruiting && !following}" class="muted"
+                       style="font-weight: 600; color: var(--primary-red);">
                         К сожалению, набор в этот кружок закрыт. Но вы можете получать уведомления о его мероприятиях.
                     </p>
 
